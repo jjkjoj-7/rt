@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>متابعة الطلب | ترزي الهواري</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Cairo', sans-serif; background: #0d0d0d; color: #d1d1d1; overflow-x: hidden; }
+        .bg-silk { position: fixed; inset: 0; z-index: -1; background: radial-gradient(circle at 50% 50%, #1a1a1a 0%, #0d0d0d 100%); }
+        .line { position: absolute; background: linear-gradient(to bottom, transparent, #d4af37, transparent); width: 1px; height: 150px; opacity: 0.1; animation: moveLines 8s linear infinite; }
+        @keyframes moveLines { 0% { transform: translateY(-200px) rotate(45deg); opacity: 0; } 50% { opacity: 0.2; } 100% { transform: translateY(1000px) rotate(45deg); opacity: 0; } }
+        .glass-card { background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(212, 175, 55, 0.1); backdrop-filter: blur(15px); border-radius: 2.5rem; }
+        .btn-premium { background: linear-gradient(135deg, #d4af37 0%, #b8860b 100%); color: #000; font-weight: 900; }
+        .slide-up { animation: slideUp 0.6s ease-out both; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+        .filter-btn { border: 1px solid rgba(212, 175, 55, 0.3); padding: 5px 10px; border-radius: 10px; font-size: 12px; cursor: pointer; transition: 0.3s; }
+        .filter-btn.active { background: #d4af37; color: #000; border-color: #d4af37; }
+    </style>
+</head>
+<body class="p-6 md:p-20">
+
+    <div class="bg-silk" id="silkContainer"></div>
+
+    <div class="max-w-md mx-auto text-center">
+        <header class="text-center mb-12 slide-up">
+            <div class="relative inline-block mb-4">
+                <svg class="w-16 h-16 tarboush-icon mx-auto" viewBox="0 0 100 100">
+                    <path d="M20,60 Q50,75 80,60 L75,30 Q50,20 25,30 Z" fill="#b91c1c"></path>
+                    <path d="M48,10 L52,10 L54,35 L46,35 Z" fill="#1a1a1a"></path>
+                    <circle cx="50" cy="10" r="3" fill="#1a1a1a"></circle>
+                </svg>
+            </div>
+            <h1 class="text-4xl font-black tracking-widest text-[#d4af37] mb-2 uppercase">ترزي الهواري</h1>
+            <p class="text-sm font-semibold tracking-[0.2em] text-gray-400 uppercase italic">
+                أنت عميل مميز عندنا يا فندم
+            </p>
+        </header>
+
+        <div class="glass-card p-8 mb-10 slide-up">
+            <div class="space-y-6">
+                <p class="text-sm text-gray-400">برجاء إدخال رقم الموبايل المسجل به الطلب</p>
+                <input type="tel" id="searchPhone" placeholder="01xxxxxxxxx" 
+                    class="w-full bg-transparent border-b border-white/10 py-4 text-center text-2xl font-light tracking-[0.2em] text-[#d4af37] focus:border-[#d4af37] outline-none transition-all">
+                
+                <button onclick="trackMyOrder()" class="w-full btn-premium py-5 rounded-2xl text-lg uppercase tracking-widest hover:scale-[1.02] active:scale-[0.98] transition-all">
+                    استعلام 
+                </button>
+
+            
+                <div id="filterOptions" class="flex flex-wrap justify-center gap-2 mt-4 hidden">
+                    <div onclick="applyFilter(0, this)" class="filter-btn active">الكل</div>
+                    <div onclick="applyFilter(1, this)" class="filter-btn">اليوم</div>
+                    <div onclick="applyFilter(3, this)" class="filter-btn">قبل 3 أيام</div>
+                    <div onclick="applyFilter(7, this)" class="filter-btn">قبل أسبوع</div>
+                    <div onclick="applyFilter(14, this)" class="filter-btn">قبل 14 يوم</div>
+                    <div onclick="applyFilter(30, this)" class="filter-btn">قبل شهر</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="resultsContainer" class="space-y-4"></div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js";
+        import { getFirestore, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-firestore.js";
+        
+        const firebaseConfig = {
+            apiKey: "AIzaSyBuzk3CUHN3N2tFYVAT5ossoZ-KQHiNsOM",
+            authDomain: "fish-market-fake.firebaseapp.com",
+            projectId: "fish-market-fake",
+            storageBucket: "fish-market-fake.firebasestorage.app",
+            messagingSenderId: "564246621185",
+            appId: "1:564246621185:web:2d3a010a850d6ef2a0a400",
+            measurementId: "G-5HMXBP4YK2"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        let fetchedOrders = []; 
+
+        window.trackMyOrder = async () => {
+            const phone = document.getElementById('searchPhone').value;
+            const resultsContainer = document.getElementById('resultsContainer');
+            const filterOptions = document.getElementById('filterOptions');
+
+            if (phone.length < 11) {
+                alert("دخل رقم موبايل صح يا فنان");
+                return;
+            }
+
+            try {
+                const q = query(collection(db, "orders"), where("phone", "==", phone));
+                const querySnapshot = await getDocs(q);
+
+                if (querySnapshot.empty) {
+                    alert("ملقناش طلبات مسجلة بالرقم ده");
+                    resultsContainer.innerHTML = '';
+                    filterOptions.classList.add('hidden');
+                    return;
+                }
+
+                fetchedOrders = [];
+                querySnapshot.forEach((doc) => {
+                    fetchedOrders.push(doc.data());
+                });
+
+                fetchedOrders.sort((a, b) => (b.timestamp?.seconds || 0) - (a.timestamp?.seconds || 0));
+
+                filterOptions.classList.remove('hidden');
+                renderOrders(fetchedOrders);
+
+            } catch (e) {
+                console.error("Firebase Error: ", e);
+                alert("حصلت مشكلة بسيطة، جرب تاني.");
+            }
+        };
+
+        window.renderOrders = (orders) => {
+            const resultsContainer = document.getElementById('resultsContainer');
+            resultsContainer.innerHTML = '';
+
+            if (orders.length === 0) {
+                resultsContainer.innerHTML = '<p class="text-gray-500">لا توجد طلبات في هذه الفترة</p>';
+                return;
+            }
+
+            orders.forEach(data => {
+                const statusMsg = data.status === 'done' 
+                    ? '<span class="text-green-500">  نورتنا يا فندم حجتك خلصت✅</span>' 
+                    : '<span class="text-[#d4af37]">🛠️ جاري العمل على طلبك..</span>';
+
+                const orderHtml = `
+                    <div class="glass-card p-6 border-l-4 border-[#d4af37] slide-up mb-4">
+                        <div class="text-right">
+                            <div class="flex justify-between items-center mb-4">
+                                <img src="${data.image}" class="w-20 h-20 rounded-xl object-cover border border-white/10">
+                                <div class="text-left">
+                                    <p class="text-xs text-gray-500 uppercase">نوع الخدمة</p>
+                                    <p class="font-bold text-[#d4af37]">${data.service}</p>
+                                </div>
+                            </div>
+                            <hr class="border-white/5 my-4">
+                            <p class="text-lg font-bold mb-1">${statusMsg}</p>
+                            <p class="text-[15px] text-red-600 uppercase italic">انت عميل مميز عندنا يا فندم</p>
+                            <p class="text-[10px] text-green-600 uppercase italic">شكراً لثقتك في الهواري</p>
+                            
+                        </div>
+                    </div>
+                `;
+                resultsContainer.insertAdjacentHTML('beforeend', orderHtml);
+            });
+        };
+
+        window.applyFilter = (days, btn) => {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            if (days === 0) {
+                renderOrders(fetchedOrders);
+                return;
+            }
+
+            const nowInSeconds = Math.floor(Date.now() / 1000);
+            const secondsInDay = 24 * 60 * 60;
+            const cutoff = nowInSeconds - (days * secondsInDay);
+
+            const filtered = fetchedOrders.filter(order => (order.timestamp?.seconds || 0) >= cutoff);
+            renderOrders(filtered);
+        };
+
+
+        const container = document.getElementById('silkContainer');
+        for (let i = 0; i < 15; i++) {
+            const line = document.createElement('div');
+            line.className = 'line';
+            line.style.left = Math.random() * 100 + '%';
+            line.style.animationDelay = Math.random() * 8 + 's';
+            container.appendChild(line);
+        }
+    </script>
+</body>
+</html>

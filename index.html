@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ترزي الهواري | Luxury Tailoring</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/browser-image-compression@2.0.2/dist/browser-image-compression.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Cairo', sans-serif; background: #0d0d0d; color: #d1d1d1; overflow-x: hidden; }
+        .bg-silk { position: fixed; inset: 0; z-index: -1; background: radial-gradient(circle at 50% 50%, #1a1a1a 0%, #0d0d0d 100%); }
+        .line { position: absolute; background: linear-gradient(to bottom, transparent, #d4af37, transparent); width: 1px; height: 150px; opacity: 0.1; animation: moveLines 8s linear infinite; }
+        @keyframes moveLines { 0% { transform: translateY(-200px) rotate(45deg); opacity: 0; } 50% { opacity: 0.2; } 100% { transform: translateY(1000px) rotate(45deg); opacity: 0; } }
+        .tarboush-icon { filter: drop-shadow(0 0 15px rgba(185, 28, 28, 0.4)); animation: floatLogo 4s infinite ease-in-out; }
+        @keyframes floatLogo { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-10px) scale(1.05); } }
+        .glass-card { background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(212, 175, 55, 0.1); backdrop-filter: blur(15px); transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+        .btn-premium { background: linear-gradient(135deg, #d4af37 0%, #b8860b 100%); color: #000; font-weight: 900; }
+        .slide-up { animation: slideUp 0.6s ease-out both; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* ستايل مخصص للدروب داون عشان يليق بالفخامة */
+        select.premium-select {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            color: #d4af37;
+            padding: 10px 20px;
+            border-radius: 15px;
+            outline: none;
+            cursor: pointer;
+            appearance: none;
+            text-align: center;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-10">
+
+    <div class="bg-silk" id="silkContainer"></div>
+
+    <div class="max-w-md mx-auto">
+        <header class="text-center mb-12 slide-up">
+            <div class="relative inline-block mb-4">
+                <svg class="w-16 h-16 tarboush-icon mx-auto" viewBox="0 0 100 100">
+                    <path d="M20,60 Q50,75 80,60 L75,30 Q50,20 25,30 Z" fill="#b91c1c" />
+                    <path d="M48,10 L52,10 L54,35 L46,35 Z" fill="#1a1a1a" />
+                    <circle cx="50" cy="10" r="3" fill="#1a1a1a" />
+                </svg>
+            </div>
+            <h1 class="text-4xl font-black tracking-widest text-[#d4af37] mb-2 uppercase">ترزي الهواري</h1>
+            <p class="text-sm font-semibold tracking-[0.2em] text-gray-400 uppercase italic">سيستم الإدارة الذكي</p>
+        </header>
+
+        <!-- فورم إضافة الأوردر -->
+        <div class="glass-card rounded-[2.5rem] p-8 mb-10 slide-up">
+            <div class="space-y-6">
+                <div class="grid grid-cols-2 gap-2 bg-black/40 p-1 rounded-2xl border border-white/5">
+                    <button id="btnTarzi" onclick="selectService('ترزي')" class="py-3 rounded-xl btn-premium text-xs font-bold">تـرزي</button>
+                    <button id="btnMakwa" onclick="selectService('مكواة')" class="py-3 rounded-xl text-gray-500 font-bold text-xs">مكواة</button>
+                    <button id="btnSaba8a" onclick="selectService('صبغة')" class="py-3 rounded-xl text-gray-500 font-bold text-xs">صبغة</button>
+                    <button id="btnMaghsala" onclick="selectService('مغسلة')" class="py-3 rounded-xl text-gray-500 font-bold text-xs">مغسلة</button>
+                </div>
+
+                <div onclick="document.getElementById('cameraInput').click()" class="w-full h-44 rounded-3xl border border-white/10 flex flex-col items-center justify-center cursor-pointer hover:bg-white/5 transition-all relative overflow-hidden group">
+                    <input type="file" accept="image/*" capture="camera" class="hidden" id="cameraInput" onchange="previewImage(event)">
+                    <div id="uploadPlaceholder" class="text-center">
+                        <span class="text-4xl mb-2 block">📸</span>
+                        <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest">اضغط لتصوير القطعة</p>
+                    </div>
+                    <img id="previewImg" class="hidden w-full h-full object-cover">
+                </div>
+
+                <input type="tel" id="customerPhone" placeholder="رقم الموبايل" class="w-full bg-transparent border-b border-white/10 py-4 text-center text-2xl font-light tracking-[0.3em] text-[#d4af37] outline-none placeholder:text-gray-800">
+
+                <button onclick="submitOrder()" id="submitBtn" class="w-full btn-premium py-5 rounded-2xl text-lg uppercase tracking-widest transition-all">بدء العمل</button>
+            </div>
+        </div>
+
+        <hr class="border-white/5 mb-8">
+
+        <!-- قسم الفلترة المتقدمة -->
+        <div class="space-y-6 slide-up">
+            <h3 class="text-center text-[#d4af37] font-bold text-sm tracking-widest uppercase">سجل الأوردرات</h3>
+            
+            <!-- الدروب داون لاختيار التاريخ -->
+            <div class="flex justify-center">
+                <select id="dateFilter" onchange="changeDateFilter(this.value)" class="premium-select w-full max-w-[200px] text-xs font-bold">
+                    <option value="all">كل التواريخ</option>
+                    <!-- التواريخ هتضاف هنا تلقائياً -->
+                </select>
+            </div>
+
+            <!-- فلاتر الحالة -->
+            <div class="flex justify-center gap-6 text-[10px] font-black uppercase tracking-widest">
+                <button onclick="filterStatus('all')" id="filter-all" class="text-[#d4af37] border-b border-[#d4af37] pb-1">الكل</button>
+                <button onclick="filterStatus('pending')" id="filter-pending" class="text-gray-600">تحت التنفيذ</button>
+                <button onclick="filterStatus('done')" id="filter-done" class="text-gray-600">منتهي</button>
+            </div>
+        </div>
+
+        <div id="ordersList" class="space-y-4 py-8 pb-20"></div>
+    </div>
+
+    <!-- مودال عرض الصورة -->
+    <div id="imageModal" onclick="this.style.display='none'" class="fixed inset-0 bg-black/95 z-50 hidden items-center justify-center p-8 backdrop-blur-sm">
+        <img id="fullImage" src="" class="max-w-full max-h-full rounded-3xl border border-white/10">
+    </div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js";
+    import { getFirestore, collection, addDoc, query, onSnapshot, updateDoc, doc, orderBy } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyBuzk3CUHN3N2tFYVAT5ossoZ-KQHiNsOM",
+        authDomain: "fish-market-fake.firebaseapp.com",
+        projectId: "fish-market-fake",
+        storageBucket: "fish-market-fake.firebasestorage.app",
+        messagingSenderId: "564246621185",
+        appId: "1:564246621185:web:2d3a010a850d6ef2a0a400",
+        measurementId: "G-5HMXBP4YK2"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    let currentService = 'ترزي';
+    let selectedImageBase64 = null;
+    let selectedStatus = 'all';
+    let selectedDate = 'all'; // التاريخ المختار من الدروب داون
+    let allOrders = []; 
+
+    window.selectService = (type) => {
+        currentService = type;
+        const services = {'ترزي': 'btnTarzi', 'مكواة': 'btnMakwa', 'صبغة': 'btnSaba8a', 'مغسلة': 'btnMaghsala'};
+        Object.keys(services).forEach(key => {
+            const btn = document.getElementById(services[key]);
+            if (btn) btn.className = (key === type) ? "py-3 rounded-xl btn-premium text-xs font-bold" : "py-3 rounded-xl text-gray-500 font-bold text-xs";
+        });
+    };
+
+    window.previewImage = async (event) => {
+        const file = event.target.files[0];
+        if (file) {
+            const placeholder = document.getElementById('uploadPlaceholder');
+            const previewImg = document.getElementById('previewImg');
+            placeholder.innerHTML = "<span class='text-xs text-[#d4af37] animate-pulse'>جاري التجهيز...</span>";
+            const options = { maxSizeMB: 0.1, maxWidthOrHeight: 800, useWebWorker: true };
+            try {
+                const compressedFile = await imageCompression(file, options);
+                const reader = new FileReader();
+                reader.onload = e => {
+                    selectedImageBase64 = e.target.result;
+                    previewImg.src = selectedImageBase64;
+                    previewImg.classList.remove('hidden');
+                    placeholder.classList.add('hidden');
+                };
+                reader.readAsDataURL(compressedFile);
+            } catch (error) { placeholder.innerHTML = "❌ فشل، جرب تاني"; }
+        }
+    };
+
+    window.submitOrder = async () => {
+        const phone = document.getElementById('customerPhone').value;
+        const btn = document.getElementById('submitBtn');
+        if (!selectedImageBase64 || phone.length < 11) {
+            alert("يا هواري كمل البيانات"); 
+            return;
+        }
+        btn.disabled = true;
+        btn.innerText = "جاري الحفظ...";
+        try {
+            await addDoc(collection(db, "orders"), {
+                phone: phone, service: currentService, image: selectedImageBase64,
+                status: 'pending', timestamp: new Date()
+            });
+            alert("تم بنجاح! ✅");
+            resetForm();
+        } catch (e) { 
+            alert("خطأ في الاتصال"); 
+            btn.disabled = false;
+        }
+    };
+
+    const q = query(collection(db, "orders"), orderBy("timestamp", "desc"));
+    onSnapshot(q, (snapshot) => {
+        allOrders = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        updateDateDropdown(); // تحديث القائمة بالتواريخ المتاحة
+        renderOrders();
+    });
+
+    // وظيفة لتحديث الدروب داون بالتواريخ الموجودة في الداتا
+    function updateDateDropdown() {
+        const dropdown = document.getElementById('dateFilter');
+        const dates = [...new Set(allOrders.map(o => {
+            const d = o.timestamp ? new Date(o.timestamp.seconds * 1000) : new Date();
+            return d.toLocaleDateString('en-GB'); // بصيغة DD/MM/YYYY
+        }))];
+
+        let options = '<option value="all">كل التواريخ</option>';
+        dates.forEach(date => {
+            options += `<option value="${date}" ${selectedDate === date ? 'selected' : ''}>${date}</option>`;
+        });
+        dropdown.innerHTML = options;
+    }
+
+    window.changeDateFilter = (val) => {
+        selectedDate = val;
+        renderOrders();
+    };
+
+    window.filterStatus = (status) => {
+        selectedStatus = status;
+        document.querySelectorAll('button[id^="filter-"]').forEach(btn => btn.className = "text-gray-600");
+        document.getElementById('filter-' + status).className = "text-[#d4af37] border-b border-[#d4af37] pb-1";
+        renderOrders();
+    };
+
+    function renderOrders() {
+        const list = document.getElementById('ordersList');
+        list.innerHTML = '';
+        
+        let filtered = allOrders;
+
+        // 1. فلترة حسب التاريخ[cite: 1]
+        if (selectedDate !== 'all') {
+            filtered = filtered.filter(o => {
+                const d = o.timestamp ? new Date(o.timestamp.seconds * 1000) : new Date();
+                return d.toLocaleDateString('en-GB') === selectedDate;
+            });
+        }
+
+        // 2. فلترة حسب الحالة
+        if (selectedStatus !== 'all') {
+            filtered = filtered.filter(o => o.status === selectedStatus);
+        }
+
+        if (filtered.length === 0) {
+            list.innerHTML = '<p class="text-center text-gray-600 text-xs py-10 italic">لا يوجد أوردرات لهذا الاختيار</p>';
+            return;
+        }
+
+        filtered.forEach((order) => {
+            const isDone = order.status === 'done';
+            const date = order.timestamp ? new Date(order.timestamp.seconds * 1000) : new Date();
+            const timeStr = date.toLocaleTimeString('ar-EG', {hour: '2-digit', minute:'2-digit'});
+            const dateStr = date.toLocaleDateString('ar-EG', {day: 'numeric', month: 'short'});
+
+            list.innerHTML += `
+                <div class="glass-card p-4 rounded-[2rem] flex justify-between items-center slide-up ${isDone ? 'opacity-40' : ''}">
+                    <div class="flex items-center gap-4">
+                        <img src="${order.image}" onclick="viewFullImage('${order.image}')" class="w-16 h-16 rounded-2xl object-cover border border-white/5">
+                        <div>
+                            <p class="font-bold text-lg text-white">${order.phone}</p>
+                            <div class="flex gap-2">
+                                <span class="text-[9px] text-[#d4af37] font-black uppercase">${order.service}</span>
+                                <span class="text-[9px] text-gray-500">${dateStr} | ${timeStr}</span>
+                            </div>
+                        </div>
+                    </div>
+                    ${!isDone ? `<button onclick="updateOrderStatus('${order.id}', 'done')" class="text-[10px] font-bold text-[#d4af37] border border-[#d4af37]/30 px-4 py-2 rounded-full">تم</button>` : `<span class="text-green-500 text-[10px] font-bold">✓ خلص</span>`}
+                </div>`;
+        });
+    }
+
+    window.updateOrderStatus = async (id, newStatus) => {
+        try { await updateDoc(doc(db, "orders", id), { status: newStatus }); } catch (e) { console.error(e); }
+    };
+
+    function resetForm() {
+        document.getElementById('customerPhone').value = "";
+        document.getElementById('previewImg').classList.add('hidden');
+        document.getElementById('uploadPlaceholder').classList.remove('hidden');
+        document.getElementById('uploadPlaceholder').innerHTML = `
+            <span class="text-4xl mb-2 block">📸</span>
+            <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest">اضغط لتصوير القطعة</p>
+        `;
+        selectedImageBase64 = null;
+        document.getElementById('submitBtn').disabled = false;
+        document.getElementById('submitBtn').innerText = "بدء العمل";
+    }
+
+    window.viewFullImage = (src) => {
+        document.getElementById('fullImage').src = src;
+        document.getElementById('imageModal').style.display = 'flex';
+    }
+
+    // تأثير الخيوط الحريرية
+    const silkContainer = document.getElementById('silkContainer');
+    for (let i = 0; i < 15; i++) {
+        const line = document.createElement('div');
+        line.className = 'line';
+        line.style.left = Math.random() * 100 + '%';
+        line.style.animationDelay = Math.random() * 8 + 's';
+        silkContainer.appendChild(line);
+    }
+</script>
+</body>
+</html>
